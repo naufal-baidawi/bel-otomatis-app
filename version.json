@@ -1,7 +1,7 @@
 {
-  "version": "1.0.1",
+  "version": "1.0.2",
   "name": "Bel Otomatis eNJe",
-  "releaseDate": "2026-11-06",
-  "changelog": "• Penyesuaian koordinat presisi Pondok Pesantren Nurul Jadid, Paiton (-7.710508, 113.496974).<br>• Tombol pintas cepat 'Nurul Jadid (Paiton)' di tab Kalender.<br>• Peningkatan akurasi sensor GPS & notifikasi rute ISP.",
-  "downloadUrl": "https://github.com/naufal-baidawi/bel-otomatis-app/releases/download/v1.0.1/Bel.Otomatis.eNJe.Setup.1.0.1.exe"
+  "releaseDate": "2026-12-08",
+  "changelog": "• Menambahkan 7 jadwal bel kegiatan harian default lengkap dengan file audio MP3 bawaan.<br>• Otomatis terisi saat instalasi baru di perangkat lain tanpa perlu atur ulang manual.",
+  "downloadUrl": "https://github.com/naufal-baidawi/bel-otomatis-app/releases/download/v1.0.2/Bel.Otomatis.eNJe.Setup.1.0.2.exe"
 }

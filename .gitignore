@@ -5,6 +5,9 @@ package-lock.json
 # Build outputs & installers
 dist/
 
+# Bundled audio binaries (included in GitHub Release installer)
+assets/audio/
+
 # Local databases & logs
 *.sqlite
 *.sqlite-journal

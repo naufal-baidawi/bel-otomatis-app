@@ -1,4 +1,5 @@
 const { ipcRenderer, shell } = require('electron');
+const path = require('path');
 const routineModule = require('./modules/routineBell');
 const prayerModule = require('./modules/prayerBell');
 const calendarModule = require('./modules/calendarModule');
@@ -73,7 +74,11 @@ function playAudioFile(audioPath, buttonElement = null) {
   isAudioPaused = false;
 
   if (audioPath && audioPath !== 'default') {
-    const formattedPath = audioPath.replace(/\\/g, '/');
+    let resolvedPath = audioPath;
+    if (!audioPath.startsWith('file://') && !path.isAbsolute(audioPath)) {
+      resolvedPath = path.resolve(__dirname, '..', audioPath);
+    }
+    const formattedPath = resolvedPath.replace(/\\/g, '/');
     const audioUrl = formattedPath.startsWith('file://') ? formattedPath : `file:///${formattedPath}`;
     
     try {
