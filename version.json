@@ -2,6 +2,6 @@
   "version": "1.0.2",
   "name": "Bel Otomatis eNJe",
   "releaseDate": "2026-12-08",
-  "changelog": "• Menambahkan 7 jadwal bel kegiatan harian default lengkap dengan file audio MP3 bawaan.<br>• Otomatis terisi saat instalasi baru di perangkat lain tanpa perlu atur ulang manual.",
+  "changelog": "• Menambahkan 7 jadwal bel kegiatan harian default lengkap dengan file audio MP3 bawaan.<br>• Otomatis memperbaiki path audio lama & menambahkan tombol 'Reset Default (7 Bel)' di menu Bel Kegiatan Harian.",
   "downloadUrl": "https://github.com/naufal-baidawi/bel-otomatis-app/releases/download/v1.0.2/Bel.Otomatis.eNJe.Setup.1.0.2.exe"
 }

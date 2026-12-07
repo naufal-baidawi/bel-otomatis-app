@@ -391,6 +391,7 @@ window.stopActiveBell = stopActiveBell;
 window.checkForAppUpdates = checkForAppUpdates;
 window.closeUpdateModal = closeUpdateModal;
 window.downloadAndApplyUpdate = downloadAndApplyUpdate;
+window.updateTopBannerStatus = updateTopBannerStatus;
 window.routineModule = routineModule;
 window.prayerModule = prayerModule;
 window.calendarModule = calendarModule;

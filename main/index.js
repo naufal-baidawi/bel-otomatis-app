@@ -306,6 +306,7 @@ ipcMain.handle('toggle-routine-bell', (event, data) => {
   return stmt.run(data.isActive ? 1 : 0, data.id);
 });
 ipcMain.handle('delete-routine-bell', (event, id) => db.prepare('DELETE FROM routine_bells WHERE id = ?').run(id));
+ipcMain.handle('reset-default-routines', () => db.resetToDefaultRoutines());
 
 // Prayer Settings & Bells IPC
 ipcMain.handle('get-prayer-settings', () => db.prepare('SELECT * FROM prayer_settings WHERE id = 1').get());

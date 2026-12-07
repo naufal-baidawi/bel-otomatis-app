@@ -16,9 +16,14 @@ function renderLayout() {
           <h3 class="text-base font-bold text-slate-100">Pengaturan Bel Kegiatan Harian</h3>
           <p class="text-xs text-slate-400 mt-0.5">Atur jadwal bel rutin beserta hari aktif (libur otomatis jika tidak dicentang).</p>
         </div>
-        <button onclick="routineModule.openModal()" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-semibold flex items-center space-x-2 transition shadow">
-          <i class="fa-solid fa-plus"></i><span>Tambah Bel Harian</span>
-        </button>
+        <div class="flex items-center space-x-2">
+          <button onclick="routineModule.resetDefault()" class="px-3.5 py-2.5 bg-slate-800 hover:bg-amber-600/20 text-amber-400 border border-slate-700 hover:border-amber-500/40 rounded-xl text-xs font-semibold flex items-center space-x-2 transition shadow" title="Kembalikan ke 7 jadwal bel default beserta audio MP3 bawaan">
+            <i class="fa-solid fa-rotate-left"></i><span>Reset Default (7 Bel)</span>
+          </button>
+          <button onclick="routineModule.openModal()" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-semibold flex items-center space-x-2 transition shadow">
+            <i class="fa-solid fa-plus"></i><span>Tambah Bel Harian</span>
+          </button>
+        </div>
       </div>
 
       <div id="routine-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -204,12 +209,22 @@ async function save() {
   }
   closeModal();
   await load();
+  if (window.updateTopBannerStatus) window.updateTopBannerStatus();
 }
 
 async function remove(id) {
   if (confirm('Hapus kegiatan ini?')) {
     await ipcRenderer.invoke('delete-routine-bell', id);
     await load();
+    if (window.updateTopBannerStatus) window.updateTopBannerStatus();
+  }
+}
+
+async function resetDefault() {
+  if (confirm('Muat ulang ke 7 jadwal bel default beserta audio MP3 bawaan?\n(Jadwal rutin yang ada saat ini akan diganti dengan 7 bel standar.)')) {
+    await ipcRenderer.invoke('reset-default-routines');
+    await load();
+    if (window.updateTopBannerStatus) window.updateTopBannerStatus();
   }
 }
 
@@ -221,6 +236,7 @@ module.exports = {
   selectAudio,
   save,
   remove,
+  resetDefault,
   toggleActive,
   previewAudio
 };

@@ -47,6 +47,11 @@ function initDatabase() {
       played_at DATETIME DEFAULT CURRENT_TIMESTAMP,
       source TEXT NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS app_meta (
+      key TEXT PRIMARY KEY,
+      value TEXT
+    );
   `);
 
   const count = db.prepare('SELECT COUNT(*) as c FROM prayer_settings').get();
@@ -72,61 +77,96 @@ function initDatabase() {
   // Isi 7 bel kegiatan default jika tabel routine_bells masih kosong (instalasi baru)
   const routineCount = db.prepare('SELECT COUNT(*) as c FROM routine_bells').get();
   if (routineCount.c === 0) {
-    const defaultRoutines = [
-      {
-        title: "Sholat Tahajjud Berjama'ah",
-        time: '03:20',
-        days: ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'],
-        audio_path: 'assets/audio/1. BEL KEGIATAN TAHAJJUD 3.20.MP3'
-      },
-      {
-        title: 'Pengajian Kitab Pagi',
-        time: '05:30',
-        days: ['Senin', 'Rabu', 'Kamis', 'Sabtu', 'Minggu'],
-        audio_path: 'assets/audio/2. BEL KEGIATAN KITAB PAGI 5.30.MP3'
-      },
-      {
-        title: 'Sekolah',
-        time: '07:30',
-        days: ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Sabtu', 'Minggu'],
-        audio_path: 'assets/audio/3. BEL KEGIATAN MASUK SEKOLAH 7.30.MP3'
-      },
-      {
-        title: 'Pengajian Kitab Sore',
-        time: '15:30',
-        days: ['Senin', 'Rabu', 'Kamis', 'Sabtu', 'Minggu'],
-        audio_path: 'assets/audio/4. BEL KEGIATAN KITAB SORE 15.30.MP3'
-      },
-      {
-        title: 'Kegiatan Belajar Malam',
-        time: '20:00',
-        days: ['Selasa', 'Rabu', 'Jumat', 'Sabtu', 'Minggu'],
-        audio_path: 'assets/audio/5. BEL KEGIATAN KBM MALAM 20.00.MP3'
-      },
-      {
-        title: 'Kegiatan Belajar Malam Berakhir',
-        time: '22:00',
-        days: ['Selasa', 'Rabu', 'Jumat', 'Sabtu', 'Minggu'],
-        audio_path: 'assets/audio/6. BEL KEGIATAN KBM MALAM BERAKHIR 22.00.MP3'
-      },
-      {
-        title: 'Jam Tidur',
-        time: '23:00',
-        days: ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'],
-        audio_path: 'assets/audio/7. BEL KEGIATAN WAKTU TIDUR 23.00.MP3'
-      }
-    ];
+    seedDefaultRoutines(false);
+  } else {
+    // Opsi A: Pertahankan data lama, tapi perbaiki path audio default jika menunjuk ke lokasi komputer lama
+    normalizeDefaultAudioPaths();
+  }
+}
 
-    const insertStmt = db.prepare('INSERT INTO routine_bells (title, time, days, audio_path, is_active) VALUES (?, ?, ?, ?, 1)');
-    const insertMany = db.transaction((items) => {
-      for (const item of items) {
-        insertStmt.run(item.title, item.time, JSON.stringify(item.days), item.audio_path);
-      }
-    });
-    insertMany(defaultRoutines);
+const DEFAULT_ROUTINES = [
+  {
+    title: "Sholat Tahajjud Berjama'ah",
+    time: '03:20',
+    days: ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'],
+    audio_path: 'assets/audio/1. BEL KEGIATAN TAHAJJUD 3.20.MP3'
+  },
+  {
+    title: 'Pengajian Kitab Pagi',
+    time: '05:30',
+    days: ['Senin', 'Rabu', 'Kamis', 'Sabtu', 'Minggu'],
+    audio_path: 'assets/audio/2. BEL KEGIATAN KITAB PAGI 5.30.MP3'
+  },
+  {
+    title: 'Sekolah',
+    time: '07:30',
+    days: ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Sabtu', 'Minggu'],
+    audio_path: 'assets/audio/3. BEL KEGIATAN MASUK SEKOLAH 7.30.MP3'
+  },
+  {
+    title: 'Pengajian Kitab Sore',
+    time: '15:30',
+    days: ['Senin', 'Rabu', 'Kamis', 'Sabtu', 'Minggu'],
+    audio_path: 'assets/audio/4. BEL KEGIATAN KITAB SORE 15.30.MP3'
+  },
+  {
+    title: 'Kegiatan Belajar Malam',
+    time: '20:00',
+    days: ['Selasa', 'Rabu', 'Jumat', 'Sabtu', 'Minggu'],
+    audio_path: 'assets/audio/5. BEL KEGIATAN KBM MALAM 20.00.MP3'
+  },
+  {
+    title: 'Kegiatan Belajar Malam Berakhir',
+    time: '22:00',
+    days: ['Selasa', 'Rabu', 'Jumat', 'Sabtu', 'Minggu'],
+    audio_path: 'assets/audio/6. BEL KEGIATAN KBM MALAM BERAKHIR 22.00.MP3'
+  },
+  {
+    title: 'Jam Tidur',
+    time: '23:00',
+    days: ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'],
+    audio_path: 'assets/audio/7. BEL KEGIATAN WAKTU TIDUR 23.00.MP3'
+  }
+];
+
+function seedDefaultRoutines(replaceExisting = false) {
+  const insertStmt = db.prepare('INSERT INTO routine_bells (title, time, days, audio_path, is_active) VALUES (?, ?, ?, ?, 1)');
+  const runSeed = db.transaction(() => {
+    if (replaceExisting) {
+      db.prepare('DELETE FROM routine_bells').run();
+    }
+    for (const item of DEFAULT_ROUTINES) {
+      insertStmt.run(item.title, item.time, JSON.stringify(item.days), item.audio_path);
+    }
+    db.prepare('INSERT OR REPLACE INTO app_meta (key, value) VALUES (?, ?)').run('seed_version', '1.0.2');
+  });
+  runSeed();
+}
+
+function normalizeDefaultAudioPaths() {
+  const rows = db.prepare('SELECT id, audio_path FROM routine_bells').all();
+  const updateStmt = db.prepare('UPDATE routine_bells SET audio_path = ? WHERE id = ?');
+  const defaultFilenames = DEFAULT_ROUTINES.map(r => ({
+    filename: path.basename(r.audio_path).toLowerCase(),
+    relPath: r.audio_path
+  }));
+
+  for (const row of rows) {
+    if (!row.audio_path || row.audio_path === 'default') continue;
+    const base = path.basename(row.audio_path.replace(/\\/g, '/')).toLowerCase();
+    const match = defaultFilenames.find(d => d.filename === base);
+    if (match && row.audio_path !== match.relPath) {
+      updateStmt.run(match.relPath, row.id);
+    }
   }
 }
 
 initDatabase();
+
+db.resetToDefaultRoutines = () => {
+  seedDefaultRoutines(true);
+  return db.prepare('SELECT * FROM routine_bells ORDER BY time ASC').all();
+};
+db.DEFAULT_ROUTINES = DEFAULT_ROUTINES;
 
 module.exports = db;
